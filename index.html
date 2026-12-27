@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- Opent een notitie in Obsidian vanuit een gewone weblink: #<vault>/<pad zonder .md>
+     Alles na # blijft in de browser en gaat niet naar de server. -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Open in Obsidian</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 20vh auto 0; padding: 0 1.5rem; text-align: center; }
+  h1 { font-size: 1.4rem; overflow-wrap: anywhere; }
+  a { display: block; padding: 1rem; border-radius: .75rem; background: #6d4bd8; color: #fff; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1 id="naam"></h1>
+<a id="knop" hidden>Open in Obsidian</a>
+<script>
+  function toon() {
+    const naam = document.getElementById("naam");
+    const knop = document.getElementById("knop");
+    knop.hidden = true;
+    let doel = "";
+    try { doel = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* ongeldige link: melding hieronder */ }
+    const i = doel.indexOf("/");
+    const vault = doel.slice(0, i), pad = doel.slice(i + 1);
+    if (i < 1 || !pad) {
+      naam.textContent = "Deze link klopt niet.";
+      return;
+    }
+    const vraag = "open?vault=" + encodeURIComponent(vault) + "&file=" + encodeURIComponent(pad);
+    naam.textContent = pad.split("/").pop();
+    knop.href = /Android/i.test(navigator.userAgent)
+      ? "intent://" + vraag + "#Intent;scheme=obsidian;package=md.obsidian;end"
+      : "obsidian://" + vraag;
+    knop.hidden = false;
+  }
+  addEventListener("hashchange", toon);
+  toon();
+</script>
+</body>
+</html>
